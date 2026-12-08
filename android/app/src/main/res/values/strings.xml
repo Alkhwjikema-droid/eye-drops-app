@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Eye Drops</string>
-    <string name="title_activity_main">Eye Drops</string>
+    <string name="app_name">Eye Drops TEST</string>
+    <string name="title_activity_main">Eye Drops TEST</string>
     <string name="package_name">com.eyedrops.tracker</string>
     <string name="custom_url_scheme">com.eyedrops.tracker</string>
 </resources>

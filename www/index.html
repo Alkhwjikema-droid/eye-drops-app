@@ -35,6 +35,7 @@ button{cursor:pointer}
 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.top::before{content:'TEST';flex:none;background:#c93a72;color:#fff;font-weight:700;font-size:13px;padding:3px 8px;border-radius:6px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top .sub{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
 .tt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -332,11 +333,11 @@ const fdl=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'short',y
 const ft=x=>{const d=new Date(x);let h=d.getHours(),pm=h>=12;h=h%12||12;const s=h+':'+String(d.getMinutes()).padStart(2,'0');return L==='ar'?s+(pm?' م':' ص'):s+(pm?' pm':' am')};
 const ftd=x=>{const d=new Date(x),n=new Date();return diff(d,n)===0?ft(x):diff(d,n)===1?tr('yest',ft(x)):fd(x)+' '+ft(x)};
 const dur=ms=>{const m=Math.round(Math.abs(ms)/6e4),h=Math.floor(m/60),r=m%60;return L==='ar'?(m>=60?h+' ساعة و'+r+' دقيقة':m+' دقيقة'):(m>=60?h+' h '+r+' min':m+' min')};
-const ev=h=>L==='ar'?(h===2?'كل ساعتين':h<=10?'كل '+h+' ساعات':'كل '+h+' ساعة'):'every '+h+' h';
+const ev=h=>h<1?(L==='ar'?'كل دقيقة':'every 1 min'):L==='ar'?(h===2?'كل ساعتين':h<=10?'كل '+h+' ساعات':'كل '+h+' ساعة'):'every '+h+' h';
 const on=()=>S.t0!=null;
 const sd=()=>add(new Date(on()?S.t0:Date.now()),0);
 const vEnd=()=>{const s=add(sd(),17);return diff(sd(),new Date(s.getFullYear(),s.getMonth()+3,s.getDate()))};
-const phs=dr=>dr.ph||[[0,3,2],[3,10,6],[10,17,8],[17,vEnd(),12]];
+const phs=dr=>dr.id==='viz'?[[0,vEnd(),1/60]]:(dr.ph||[[0,3,2],[3,10,6],[10,17,8],[17,vEnd(),12]]); // TEST BUILD: Vizol every 1 minute
 const idx=t=>Math.floor((t-S.t0)/DAY);
 const every=(dr,d)=>{for(const p of phs(dr))if(d>=p[0]&&d<p[1])return p[2];return 0};
 const lastOf=dr=>{const a=S.log[dr.id];return a.length?a[a.length-1]:null};

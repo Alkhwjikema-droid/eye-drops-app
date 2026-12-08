@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, notify-test]
   workflow_dispatch:
 
 permissions:
@@ -41,13 +41,14 @@ jobs:
           ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Rename
-        run: cp android/app/build/outputs/apk/release/app-release.apk eye-drops.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk eye-drops-test.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Eye Drops 1.0.${{ github.run_number }}
-          body: Download eye-drops.apk below and open it on the phone to install or update.
-          files: eye-drops.apk
-          make_latest: true
+          tag_name: test-${{ github.run_number }}
+          name: Eye Drops TEST ${{ github.run_number }}
+          body: Test build. Vizol repeats every 1 minute to try notifications. Installs as a separate app.
+          files: eye-drops-test.apk
+          prerelease: true
+          make_latest: false

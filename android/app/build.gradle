@@ -11,7 +11,7 @@ android {
     namespace = "com.eyedrops.tracker"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.eyedrops.tracker"
+        applicationId "com.eyedrops.tracker.test"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode ((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
         versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
