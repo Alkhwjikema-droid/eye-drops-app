@@ -1,0 +1,9 @@
+{
+  "appId": "com.eyedrops.tracker",
+  "appName": "Eye Drops",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_drop", "iconColor": "#10324A" }
+  }
+}

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eye Drop Tracker</title>
+<style>
+/* VOICE clinical and calm, everyday tool for someone with tired, blurry eyes
+   IDEA a pharmacy dose card that follows his day: wake, drops, sleep
+   PICTURE the "due now" card with big tap targets; drop status and today's log beside it; phase ribbon below
+   COLOUR white ground, deep harbour blue card, one colour per bottle: pink, tan, sky
+   TYPE Atkinson Hyperlegible (made for low vision) with Noto Sans Arabic, large sizes
+   LAYOUT laptop: due card + drops side by side; phone: title, due card, drops, log, ribbon */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1318);--ink:light-dark(#0f1b26,#eef3f7);--mute:light-dark(#566470,#9eacb8);--line:light-dark(#dde4ea,#26323c);--panel:light-dark(#f2f5f8,#151e26);--deep:#10324a;--night:#14193a;--on:light-dark(#fff,#0d1318);--pred:light-dark(#c93a72,#ff8db8);--vig:light-dark(#9a6a33,#e3b880);--viz:light-dark(#1b74a3,#72c6f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,Roboto,"Segoe UI","Noto Sans Arabic",sans-serif;overflow-x:clip}
+[dir=rtl] body{line-height:1.65}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px);padding-top:calc(20px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)));padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+[dir=rtl] h1{letter-spacing:0}
+h2{font-size:22px;line-height:1.25;margin:0 0 14px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--viz);outline-offset:2px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}
+.en{unicode-bidi:isolate;direction:ltr}
+[dir=rtl] .en{text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:22px}
+.tt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lang{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-size:16px;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 0}
+.now{display:flex;flex-wrap:wrap;gap:8px}
+.now:empty{display:none}
+@media(max-width:600px){.now{display:none}}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--panel);font-size:15px;white-space:nowrap}
+</style>
+<header class="top">
+  <div>
+    <div class="tt"><h1 data-t="title">Eye drop tracker</h1><button class="lang" id="lang" lang="ar">العربية</button></div>
+    <p class="sub" id="sub"></p>
+  </div>
+  <div class="now" id="now"></div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.next{background:var(--deep);color:#fff;border-radius:22px;padding:clamp(20px,3vw,30px);transition:background .4s}
+.next.sleep{background:var(--night)}
+.nl{font-size:16px;opacity:.85;margin:0}
+.nt{font-size:clamp(48px,9vw,72px);line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px;white-space:nowrap}
+.nr{font-size:19px;margin:0 0 18px}
+.al{display:flex;align-items:center;gap:10px;margin:-6px 0 18px;padding:10px 14px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.45);font-size:16px}
+.al svg{flex:none}
+.big{display:grid;gap:10px}
+.bb{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;text-align:start}
+.bb .dot{width:18px;height:18px;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.bb b{display:block;font-size:19px}
+.bb small{display:block;font-size:14px;opacity:.85}
+.bb .st{margin-inline-start:auto;font-size:15px;white-space:nowrap;font-weight:700}
+.bb.wait{opacity:.55}
+.bb[disabled]{cursor:default}
+.bb.ok{border-style:dashed;background:transparent}
+.ck.on{background:#fff;position:relative}
+.ck.on::after{content:'';position:absolute;left:9px;top:4px;width:8px;height:15px;border:solid #10324a;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.cd{font-variant-numeric:tabular-nums;font-weight:700}
+.ck{margin-inline-start:auto;flex:none;width:32px;height:32px;border-radius:50%;border:2.5px solid rgba(255,255,255,.75)}
+.bb:hover .ck,.bb:active .ck{background:rgba(255,255,255,.25)}
+.gap{font-size:15px;opacity:.85;margin:14px 0 0}
+.just{margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.just li{display:flex;align-items:center;gap:10px;min-height:32px}
+.done{font-size:24px;font-weight:700;margin:8px 0}
+.go{width:100%;min-height:68px;border:0;border-radius:18px;background:#fff;color:#10324a;font-size:20px;font-weight:700;padding:14px 18px;margin:18px 0 0}
+.go:active{transform:scale(.98)}
+.zz{width:100%;min-height:54px;border-radius:16px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:17px;font-weight:700;margin-top:18px}
+.ub{display:flex;align-items:center;gap:10px;margin-top:16px;padding:8px 8px 8px 16px;padding-inline:16px 8px;border-radius:14px;background:rgba(255,255,255,.1);font-size:15px}
+.ub span{flex:1}
+.ub button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#fff;color:#10324a;font-weight:700}
+.next details{margin-top:14px;font-size:16px}
+.next summary{cursor:pointer;min-height:44px;display:flex;align-items:center;opacity:.9}
+.late-f{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
+.late-f label{display:grid;gap:4px;font-size:14px;opacity:.85}
+.late-f input{font-size:17px;min-height:48px;padding:8px 10px;border-radius:12px;border:0;background:#fff;color:#10324a}
+.late-f button,.next .ld{min-height:48px;padding:8px 18px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700}
+.next .ld{margin-top:8px}
+.next textarea{width:100%;min-height:76px;margin-top:8px;font-size:15px;padding:10px;border-radius:12px;border:0;background:#fff;color:#10324a;direction:ltr}
+.msg{font-size:15px;margin:8px 0 0;font-weight:700}
+.msg:empty{display:none}
+.wb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wb button{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid currentColor;background:transparent;font-weight:700}
+.wb button#keep{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<main class="main">
+  <section class="next" aria-live="polite" id="next"></section>
+
+<style>
+.day{border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,26px)}
+.drs{list-style:none;margin:0;padding:0}
+.dr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.dr:first-child{border-top:0;padding-top:0}
+.dr .dot{width:16px;height:16px}
+.dr b{font-size:18px}
+.dr .rl{font-size:14px;color:var(--mute);white-space:nowrap}
+.dr .ev{font-size:15px;color:var(--mute);white-space:nowrap}
+.dr p{grid-column:2/4;margin:0;font-size:15px;color:var(--mute)}
+.dr p strong{color:var(--ink);white-space:nowrap}
+.chg{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--panel);font-size:15px;font-weight:700}
+.chg:empty{display:none}
+.lg{margin-top:22px}
+.lg h3{font-size:18px;margin:0 0 6px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.log .t{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.log .cs{display:flex;flex-wrap:wrap;gap:6px 14px}
+.log .cs span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.log .zl{color:var(--mute)}
+</style>
+  <section class="day">
+    <h2 data-t="drops">Your drops</h2>
+    <ul class="drs" id="drs"></ul>
+    <p class="chg" id="chg"></p>
+    <div class="lg"><h3 data-t="logh">Today’s log</h3><ul class="log" id="log"></ul></div>
+  </section>
+</main>
+
+<style>
+.plan{margin-top:36px;border-top:1px solid var(--line);padding-top:28px}
+.lead{color:var(--mute);margin:-6px 0 18px;max-width:62ch}
+.trk{margin-bottom:16px}
+.tn{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+.tn small{font-weight:400;color:var(--mute)}
+.bar{position:relative;height:38px;background:var(--panel);border-radius:10px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--on);background:var(--c);border-inline-end:2px solid var(--bg);white-space:nowrap}
+.seg.l2{opacity:.82}.seg.l3{opacity:.66}.seg.l4{opacity:.52}
+.axis{position:relative;height:22px;font-size:13px;color:var(--mute)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+[dir=rtl] .axis span{transform:translateX(50%)}
+[dir=rtl] .axis span:first-child{transform:none}
+[dir=rtl] .axis span:last-child{transform:translateX(100%)}
+.tl{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.tail{font-size:15px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="plan">
+  <h2 data-t="plan">The whole plan</h2>
+  <div id="ribbon"></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:36px}
+.card{background:var(--panel);border-radius:22px;padding:clamp(18px,3vw,26px)}
+.tips{margin:0;padding-inline-start:1.3em}
+.tips li{margin-bottom:8px}
+.f{display:grid;gap:14px}
+.f label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.f input{font-size:17px;padding:10px 12px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;max-width:260px}
+.f textarea{width:100%;min-height:80px;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);overflow-wrap:anywhere;direction:ltr}
+.f h3{font-size:18px;margin:10px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.f .msg{color:var(--ink)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fine{font-size:14px;color:var(--mute);margin:0}
+.rs{justify-self:start;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.rs.arm{border-color:var(--pred);color:var(--pred);font-weight:700}
+.st summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.st summary::-webkit-details-marker{display:none}
+.st summary::after{content:'+';font-size:26px;color:var(--mute)}
+.st[open] summary::after{content:'−'}
+.st summary h2{margin:0}
+.st[open] summary{margin-bottom:14px}
+.foot{color:var(--mute);font-size:14px;margin:32px 0 8px;max-width:70ch}
+</style>
+<div class="two">
+  <section class="card">
+    <h2 data-t="howh">How to use the drops</h2>
+    <ol class="tips" id="tips"></ol>
+  </section>
+  <details class="card st">
+    <summary><h2 data-t="seth">Settings</h2></summary>
+    <form class="f" id="set">
+      <div class="row2"><label><span data-t="fdate">First drops: date</span> <input type="date" id="s-d"></label><label><span data-t="time">Time</span> <input type="time" id="s-t"></label></div>
+      <button type="button" class="rs" id="reset" data-t="over">Start over</button>
+      <h3 data-t="moveh">Move to another phone</h3>
+      <p class="fine" data-t="movep">Each phone keeps its own record. Copy a code here, send it to the other phone (by WhatsApp, for example), and paste it there. Everything carries over: the start time, the last drops and sleep.</p>
+      <button type="button" class="rs" id="cp" data-t="copy">Copy transfer code</button>
+      <textarea id="code-out" readonly hidden aria-label="Transfer code"></textarea>
+      <label><span data-t="paste">Paste a code from another phone</span> <textarea id="code-in" rows="3"></textarea></label>
+      <button type="button" class="rs" data-load="code-in" data-t="load">Load code</button>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </form>
+  </details>
+</div>
+<p class="foot" data-t="foot">This tracker follows the prescription written on 8 December 2026, timed from the first drops, with doses paused during sleep as the clinic advised. Your doctor’s instructions always come first. If your eye becomes very painful or red, or your vision gets worse, contact your clinic straight away. Everything is saved on this device only; use a transfer code to move it to another phone.</p>
+</div>
+
+<script src="native.js"></script>
+<script>
+{
+const T={
+en:{title:'Eye drop tracker',drops:'Your drops',logh:'Today',plan:'The plan',howh:'Tips',seth:'Settings',fdate:'Start date',time:'Time',over:'Start over',overArm:'Tap again to confirm',moveh:'Move to another phone',movep:'Send this code to the other phone and paste it there.',copy:'Copy code',paste:'Paste code',load:'Load',
+foot:'Your doctor’s instructions come first. Severe pain, redness or worse vision: call your clinic right away. Saved on this device only.',
+tips:['Wash your hands first.','One drop in <b>each eye</b>, unless told otherwise.','<b>Shake Pred Forte</b> before use.','Don’t touch the bottle tip to your eye.','<b>Reminders late or missing?</b> Settings → Battery → App launch → Eye Drops: turn off “Manage automatically” and turn on all three switches.'],
+notyet:'Not started yet',fin:'Plan finished {0}',dayof:'Day {0} of {1}',sleeping:'sleeping',
+ready:'Start',gofirst:'I’m using my first drops now',already:'Started earlier?',date:'Date',set:'Set',gotcode:'Have a code from another phone?',
+sleepsince:'Sleeping since {0}',awake:'I’m awake',alldone:'All done',finished:'Every drop finished. Well done.',
+nextd:'Next',now:'Now',wasdue:'Due since {0}',whenready:'Tap each drop after use',inx:'in {0}',tapdone:'Tap when done',waitx:'Next drop in {0}',tosleep:'Going to sleep',alarm:'Reminder set for {0}',remon:'Turn on reminders',remoff:'Reminders are off. Turn them on in Settings → Apps → Eye Drops → Notifications.',n_title:'Eye drops due',n_again:'Still due: eye drops',
+undo:'Undo',a_start:'Started',a_sleep:'Slept {0}',a_wake:'Woke {0}',a_tick:'✓ {0} {1}',a_load:'Code loaded',a_t0:'Start time changed',a_over:'Restarted',
+fin2:'finished',nextx:'Next {0}',onwake:'when you wake',nowl:'now',today:'Today {0}',total:'Total {0}',
+from:'{0}, {1}: {2}',stops:'{0} stops',nolog:'Nothing yet today.',nothing:'Nothing yet.',dayn:'Day {0}',
+tailOn:'Last day: Vigamox {0} · Pred Forte {1} · Vizol / Artelac {2}',tailOff:'Dates appear once you start.',
+m_first:'Start the plan first.',m_copied:'Copied. Paste it on the other phone.',m_copy:'Copy the code above.',m_bad:'Code not valid. Copy and paste it again.',m_ok:'Loaded.',m_old:'This code is older than this phone’s record (code {0}, this phone {1}). Loading it would replace the newer taps.',m_force:'Load anyway',m_cancel:'Keep this phone’s record',m_kept:'Kept this phone’s record.',
+yest:'yesterday {0}',short:{pred:'Reduces inflammation',vig:'Antibiotic',viz:'Lubricant'}},
+ar:{title:'متابعة قطرات العين',drops:'قطراتك',logh:'اليوم',plan:'الخطة',howh:'نصائح',seth:'الإعدادات',fdate:'تاريخ البدء',time:'الوقت',over:'البدء من جديد',overArm:'اضغط مرة أخرى للتأكيد',moveh:'النقل إلى جوال آخر',movep:'أرسل هذا الرمز إلى الجوال الآخر والصقه هناك.',copy:'نسخ الرمز',paste:'الصق الرمز',load:'تحميل',
+foot:'تعليمات طبيبك تأتي أولاً. ألم شديد أو احمرار أو ضعف في النظر: اتصل بعيادتك فوراً. يُحفظ على هذا الجهاز فقط.',
+tips:['اغسل يديك أولاً.','قطرة واحدة في <b>كل عين</b>، ما لم يُطلب غير ذلك.','<b>رجّ Pred Forte</b> قبل الاستخدام.','لا تلمس العين بطرف العبوة.','<b>التذكير يتأخر أو لا يظهر؟</b> الإعدادات ← البطارية ← تشغيل التطبيقات ← Eye Drops: أوقف «الإدارة تلقائياً» وشغّل المفاتيح الثلاثة.'],
+notyet:'لم تبدأ بعد',fin:'انتهت الخطة {0}',dayof:'اليوم {0} من {1}',sleeping:'نائم',
+ready:'البدء',gofirst:'أستخدم أول قطرات الآن',already:'بدأت من قبل؟',date:'التاريخ',set:'حفظ',gotcode:'لديك رمز من جوال آخر؟',
+sleepsince:'نائم منذ {0}',awake:'استيقظت',alldone:'انتهى كل شيء',finished:'أنهيت جميع القطرات. أحسنت.',
+nextd:'القادمة',now:'الآن',wasdue:'موعدها منذ {0}',whenready:'اضغط على كل قطرة بعد استخدامها',inx:'بعد {0}',tapdone:'اضغط بعد الاستخدام',waitx:'القطرة التالية بعد {0}',tosleep:'سأنام الآن',alarm:'التذكير مضبوط على {0}',remon:'تشغيل التذكيرات',remoff:'التذكيرات متوقفة. شغّلها من الإعدادات ← التطبيقات ← Eye Drops ← الإشعارات.',n_title:'حان وقت القطرات',n_again:'لم تُستخدم بعد: القطرات',
+undo:'تراجع',a_start:'بدء',a_sleep:'نوم {0}',a_wake:'استيقاظ {0}',a_tick:'✓ {0} {1}',a_load:'تحميل رمز',a_t0:'تغيير وقت البدء',a_over:'إعادة البدء',
+fin2:'انتهت',nextx:'القادمة {0}',onwake:'عند الاستيقاظ',nowl:'الآن',today:'اليوم {0}',total:'الإجمالي {0}',
+from:'{0}، {1}: {2}',stops:'إيقاف {0}',nolog:'لا شيء اليوم بعد.',nothing:'لا شيء بعد.',dayn:'يوم {0}',
+tailOn:'آخر يوم: Vigamox {0} · Pred Forte {1} · Vizol / Artelac {2}',tailOff:'تظهر التواريخ بعد البدء.',
+m_first:'ابدأ الخطة أولاً.',m_copied:'تم النسخ. الصقه في الجوال الآخر.',m_copy:'انسخ الرمز أعلاه.',m_bad:'الرمز غير صحيح. انسخه والصقه مرة أخرى.',m_ok:'تم التحميل.',m_old:'هذا الرمز أقدم من سجل هذا الجوال (الرمز {0}، هذا الجوال {1}). تحميله سيستبدل الضغطات الأحدث.',m_force:'تحميل على أي حال',m_cancel:'إبقاء سجل هذا الجوال',m_kept:'تم الإبقاء على سجل هذا الجوال.',
+yest:'أمس {0}',short:{pred:'مخفف التهاب وتورم',vig:'مضاد حيوي',viz:'مرطب'}}};
+const D=[
+ {id:'pred',name:'Pred Forte',c:'var(--pred)',ph:[[0,3,2],[3,10,6],[10,17,8],[17,24,12]]},
+ {id:'vig',name:'Vigamox',c:'var(--vig)',ph:[[0,7,6]]},
+ {id:'viz',name:'Vizol / Artelac',c:'var(--viz)',ph:null}
+];
+const K='eyedrops-v3',H=36e5,DAY=864e5,GROUP=20*6e4,UNDO=30*6e4;
+let S={t0:null,sleep:null,woke:null,log:{pred:[],vig:[],viz:[]},base:{},hist:[]};
+try{const t=JSON.parse(localStorage.getItem(K)||'null');if(t&&typeof t==='object')S=Object.assign(S,t);for(const d of D)if(!Array.isArray(S.log[d.id]))S.log[d.id]=[];if(!Array.isArray(S.hist))S.hist=[];if(!S.base||typeof S.base!=='object')S.base={}}catch(e){}
+let L='en';try{L=localStorage.getItem('eyedrops-lang')||((navigator.language||'').slice(0,2)==='ar'?'ar':'en')}catch(e){}
+if(!T[L])L='en';
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}resched()};
+const $=id=>document.getElementById(id);
+const tr=(k,...a)=>String(T[L][k]).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const nm=dr=>'<span class="en">'+dr.name+'</span>';
+const LOC=()=>L==='ar'?'ar-u-ca-gregory-nu-latn':'en-GB';
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((add(b,0)-add(a,0))/DAY);
+const fd=d=>new Date(d).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
+const fdl=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'});
+const ft=x=>{const d=new Date(x);let h=d.getHours(),pm=h>=12;h=h%12||12;const s=h+':'+String(d.getMinutes()).padStart(2,'0');return L==='ar'?s+(pm?' م':' ص'):s+(pm?' pm':' am')};
+const ftd=x=>{const d=new Date(x),n=new Date();return diff(d,n)===0?ft(x):diff(d,n)===1?tr('yest',ft(x)):fd(x)+' '+ft(x)};
+const dur=ms=>{const m=Math.round(Math.abs(ms)/6e4),h=Math.floor(m/60),r=m%60;return L==='ar'?(m>=60?h+' ساعة و'+r+' دقيقة':m+' دقيقة'):(m>=60?h+' h '+r+' min':m+' min')};
+const ev=h=>L==='ar'?(h===2?'كل ساعتين':h<=10?'كل '+h+' ساعات':'كل '+h+' ساعة'):'every '+h+' h';
+const on=()=>S.t0!=null;
+const sd=()=>add(new Date(on()?S.t0:Date.now()),0);
+const vEnd=()=>{const s=add(sd(),17);return diff(sd(),new Date(s.getFullYear(),s.getMonth()+3,s.getDate()))};
+const phs=dr=>dr.ph||[[0,3,2],[3,10,6],[10,17,8],[17,vEnd(),12]];
+const idx=t=>Math.floor((t-S.t0)/DAY);
+const every=(dr,d)=>{for(const p of phs(dr))if(d>=p[0]&&d<p[1])return p[2];return 0};
+const lastOf=dr=>{const a=S.log[dr.id];return a.length?a[a.length-1]:null};
+function dueOf(dr){
+  if(!every(dr,idx(Math.max(Date.now(),S.t0))))return null;
+  const l=lastOf(dr);if(l==null)return S.t0;
+  const hL=every(dr,idx(l));if(!hL)return S.t0>l?S.t0:Date.now();
+  const h2=every(dr,idx(l+hL*H));if(!h2)return null;
+  return l+Math.max(hL,h2)*H;
+}
+const END=()=>S.t0+vEnd()*DAY;
+const SOON=15*6e4;
+function group(){
+  const now=Date.now(),ds=D.map(dr=>({dr,due:dueOf(dr)})).filter(x=>x.due!=null);
+  if(!ds.length)return null;
+  const first=Math.min(...ds.map(x=>x.due)),cut=Math.max(first,now)+GROUP,live=first<=now+SOON;
+  // keep drops ticked in the last 20 min in place (as done) while this dose is still being given, so buttons never shift under a finger
+  const items=D.map(dr=>{const x=ds.find(y=>y.dr===dr),l=lastOf(dr);
+    if(x&&x.due<=cut)return x;
+    if(live&&l!=null&&now-l<GROUP)return {dr,done:l};
+    return null}).filter(Boolean);
+  return {at:first,items};
+}
+function applyStatic(){
+  document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=tr(e.dataset.t)});
+  $('tips').innerHTML=T[L].tips.map(x=>'<li>'+x+'</li>').join('');
+  const b=$('lang');b.textContent=L==='ar'?'English':'العربية';b.lang=L==='ar'?'en':'ar';
+  document.title=L==='ar'?'متابعة قطرات العين':'Eye Drop Tracker';
+}
+function renderHead(){
+  const now=Date.now();
+  if(!on()){$('sub').textContent=tr('notyet');$('now').innerHTML='';return}
+  if(now>=END()){$('sub').textContent=tr('fin',fdl(END()-1));$('now').innerHTML='';return}
+  $('sub').textContent=tr('dayof',idx(now)+1,vEnd())+' · '+fd(now)+(S.sleep?' · '+tr('sleeping'):'');
+  $('now').innerHTML=D.map(dr=>{const h=every(dr,idx(now));return h?'<span class="pill" style="--c:'+dr.c+'"><span class="dot"></span>'+nm(dr)+' · '+ev(h)+'</span>':''}).join('');
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function label(h){
+  if(h.label)return esc(h.label);
+  const dr=D.find(d=>d.id===h.d);
+  switch(h.k){case 'tick':return dr?tr('a_tick',nm(dr),ft(h.t)):'';case 'sleep':return tr('a_sleep',ft(h.t));case 'wake':return tr('a_wake',ft(h.t));default:return tr('a_'+h.k)}
+}
+const ub=()=>{const h=S.hist[S.hist.length-1];if(!h)return '';return '<div class="ub"><span>'+label(h)+'</span><button id="undo">'+tr('undo')+'</button></div>'};
+const bell='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg>';
+const GAP=3*6e4;
+const lastAny=()=>Math.max(-Infinity,...D.map(d=>lastOf(d)??-Infinity));
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1e3));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let lastHTML='';
+function renderNext(){const el=$('next'),h=nextHTML();el.classList.toggle('sleep',!!S.sleep);if(h!==lastHTML||!el.firstChild){el.innerHTML=h;lastHTML=h}}
+function nextHTML(){
+  const el={set innerHTML(v){this.v=v},classList:{toggle(){}}},now=Date.now();el.classList.toggle('sleep',!!S.sleep);
+  if(!on()){const n=new Date(),p=x=>String(x).padStart(2,'0'),dv=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());
+    el.innerHTML='<p class="nl">'+tr('ready')+'</p><button class="go" id="go">'+tr('gofirst')+'</button>'+
+    '<details><summary>'+tr('already')+'</summary><div class="late-f"><label>'+tr('date')+' <input type="date" id="l-d" value="'+dv+'"></label><label>'+tr('time')+' <input type="time" id="l-t"></label><button type="button" id="l-go">'+tr('set')+'</button></div></details>'+
+    '<details><summary>'+tr('gotcode')+'</summary><textarea id="code-in2" aria-label="Transfer code"></textarea><button type="button" class="ld" data-load="code-in2">'+tr('load')+'</button><p class="msg" id="msg2"></p></details>'+ub();return el.v}
+  if(S.sleep){el.innerHTML='<p class="nl">'+tr('sleepsince',ftd(S.sleep))+'</p><button class="go" id="wake">'+tr('awake')+'</button>'+ub();return el.v}
+  const g=group();
+  if(!g){el.innerHTML='<p class="nl">'+tr('alldone')+'</p><p class="done">'+tr('finished')+'</p>'+ub();return el.v}
+  const gl=GAP-(now-lastAny()),wait=gl>0&&g.items.some(x=>x.due!=null&&x.due<=now+60e3);
+  const due=g.at<=now+60e3,late=due&&now-g.at>10*6e4&&g.at>S.t0&&!(S.woke&&g.at<S.woke);
+  el.innerHTML=(due?'':'<p class="nl">'+tr('nextd')+'</p>')+'<p class="nt">'+(due?tr('now'):ft(g.at))+'</p><p class="nr">'+(due&&wait?tr('waitx','<span class="cd" id="cd" data-end="'+(lastAny()+GAP)+'">'+mmss(gl)+'</span>'):due?(late?tr('wasdue',ft(g.at)):tr('whenready')):tr('inx',dur(g.at-now)))+'</p>'+
+    (due?'':remLine(g.at))+'<div class="big">'+
+    g.items.map(x=>{const head='<span class="dot"></span><span><b class="en">'+x.dr.name+'</b><small>';
+      if(x.done!=null)return '<button class="bb ok" disabled style="--c:'+x.dr.c+'">'+head+'✓ '+ft(x.done)+'</small></span><span class="ck on" aria-hidden="true"></span></button>';
+      const isDue=x.due<=now+60e3,can=x.due<=now+SOON;
+      return '<button class="bb'+(wait&&isDue?' wait':'')+'" '+(can?'data-tick="'+x.dr.id+'"':'disabled')+' aria-label="'+x.dr.name+(isDue?': '+tr('tapdone'):'')+'" style="--c:'+x.dr.c+'">'+head+T[L].short[x.dr.id]+'</small></span>'+(isDue?'<span class="ck" aria-hidden="true"></span>':'<span class="st">'+ft(x.due)+'</span>')+'</button>'}).join('')+
+    '</div>'+ub()+'<button class="zz" id="sleep">'+tr('tosleep')+'</button>';
+  return el.v;
+}
+function renderDrops(){
+  const now=Date.now(),today=add(new Date(),0).getTime();
+  if(!on()){$('drs').innerHTML=D.map(dr=>'<li class="dr" style="--c:'+dr.c+'"><span class="dot"></span><b class="en">'+dr.name+'</b><span class="ev"></span><p>'+T[L].short[dr.id]+'</p></li>').join('');$('chg').textContent='';$('log').innerHTML='<li><span class="t">—</span><span class="zl">'+tr('nothing')+'</span></li>';return}
+  $('drs').innerHTML=D.map(dr=>{const h=every(dr,idx(now)),l=lastOf(dr),due=dueOf(dr),n=S.log[dr.id].filter(t=>t>=today).length;
+    return '<li class="dr" style="--c:'+dr.c+'"><span class="dot"></span><span><b class="en">'+dr.name+'</b> <small class="rl">'+T[L].short[dr.id]+'</small></span><span class="ev">'+(h&&due!=null?ev(h):tr('fin2'))+'</span><p>'+
+    (due!=null?tr('nextx','<strong>'+(S.sleep?tr('onwake'):due<=now?tr('nowl'):ftd(due))+'</strong>')+' · ':'')+tr('today',n)+' · '+tr('total',(S.base[dr.id]||0)+S.log[dr.id].length)+'</p></li>'}).join('');
+  const d=idx(now),b=[3,10,17,24,vEnd()].find(x=>x>d);
+  if(b!=null){const ch=D.map(dr=>{const a=every(dr,b-1),c=every(dr,b);return a===c?'':c?nm(dr)+' '+ev(c):a?tr('stops',nm(dr)):''}).filter(Boolean);
+    $('chg').innerHTML=ch.length?tr('from',fd(S.t0+b*DAY),ft(S.t0+b*DAY),ch.join(L==='ar'?'، ':', ')):''}else $('chg').innerHTML='';
+  const evs=[];for(const dr of D)for(const t of S.log[dr.id])if(t>=today)evs.push({t,dr});evs.sort((a,b)=>b.t-a.t);
+  const rows=[];for(const e of evs){const r=rows[rows.length-1];if(r&&r.t-e.t<15*6e4)r.ds.push(e.dr);else rows.push({t:e.t,ds:[e.dr]})}
+  $('log').innerHTML=rows.map(r=>'<li><span class="t">'+ft(r.t)+'</span><span class="cs">'+r.ds.map(dr=>'<span><span class="dot" style="--c:'+dr.c+'"></span>'+nm(dr)+'</span>').join('')+'</span></li>').join('')||'<li><span class="t">—</span><span class="zl">'+tr('nolog')+'</span></li>';
+}
+function renderRibbon(){
+  const span=24,s=sd(),pos=on()?Math.max(0,Math.min(span,(Date.now()-S.t0)/DAY)):-1,P=L==='ar'?'right':'left';
+  $('ribbon').innerHTML=D.map(dr=>'<div class="trk" style="--c:'+dr.c+'"><div class="tn"><span class="dot"></span>'+nm(dr)+' <small>'+T[L].short[dr.id]+'</small></div><div class="bar">'+
+    phs(dr).map((p,i)=>{const a=p[0],b=Math.min(p[1],span);return '<div class="seg l'+(i+1)+'" style="'+P+':'+(a/span*100)+'%;width:'+((b-a)/span*100)+'%"><span class="en">'+p[2]+'h'+(p[1]>span?(L==='ar'?' ←':' →'):'')+'</span></div>'}).join('')+
+    (pos>=0&&pos<span?'<div class="tl" style="'+P+':calc('+(pos/span*100)+'% - 1px)"></div>':'')+'</div></div>').join('')+
+    '<div class="axis">'+[0,3,10,17,24].map((t,i)=>{const d=add(s,t);return '<span style="'+P+':'+(t/span*100)+'%">'+(!on()?tr('dayn',t+1):i===0||d.getDate()<=7?d.toLocaleDateString(LOC(),{day:'numeric',month:'short'}):d.getDate())+'</span>'}).join('')+'</div>'+
+    '<p class="tail">'+(on()?tr('tailOn',fd(S.t0+7*DAY-1),fd(S.t0+24*DAY-1),fdl(END()-1)):tr('tailOff'))+'</p>';
+}
+function render(){renderHead();renderNext();renderDrops();renderRibbon();fill()}
+const sD=$('s-d'),sT=$('s-t'),pad=n=>String(n).padStart(2,'0');
+function fill(){if(document.activeElement===sD||document.activeElement===sT)return;if(on()){const d=new Date(S.t0);sD.value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());sT.value=pad(d.getHours())+':'+pad(d.getMinutes())}else{sD.value='';sT.value=''}}
+const at=(ds,ts)=>{const a=ds.split('-').map(Number),b=ts.split(':').map(Number);return new Date(a[0],a[1]-1,a[2],b[0],b[1]).getTime()};
+const core=()=>JSON.stringify({t0:S.t0,sleep:S.sleep,woke:S.woke,log:S.log,base:S.base});
+function act(h,fn){h.snap=core();S.hist.push(h);if(S.hist.length>25)S.hist.shift();fn();save();render()}
+function undo(){const h=S.hist.pop();if(!h)return;try{Object.assign(S,JSON.parse(h.snap))}catch(e){}save();render()}
+function begin(t){act({k:'start'},()=>{S.t0=t;S.sleep=null;S.woke=null;S.log={pred:[],vig:[],viz:[]};S.base={}})}
+function mkCode(){const cut=Date.now()-2*DAY,m=t=>Math.round((t-S.t0)/1e3),o={v:2,c:Math.round(Date.now()/1e3),t:S.t0,s:S.sleep?m(S.sleep):null,w:S.woke?m(S.woke):null,l:{},n:{}};for(const d of D){o.l[d.id]=S.log[d.id].filter(t=>t>=cut).map(m);o.n[d.id]=(S.base[d.id]||0)+S.log[d.id].filter(t=>t<cut).length}return 'EDT1-'+btoa(JSON.stringify(o))}
+function readCode(x){const c=String(x||'').replace(/\s+/g,'');if(c.indexOf('EDT1-')!==0)throw 0;const o=JSON.parse(atob(c.slice(5)));if(typeof o.t!=='number'||!isFinite(o.t))throw 0;
+  const U=o.v===2?1e3:6e4,u=n=>o.t+n*U,log={};for(const d of D){const a=o.l&&Array.isArray(o.l[d.id])?o.l[d.id]:[];log[d.id]=a.filter(n=>typeof n==='number'&&isFinite(n)).map(u).sort((a,b)=>a-b)}
+  const base={};for(const d of D){const n=o.n&&o.n[d.id];base[d.id]=typeof n==='number'&&n>=0&&n<1e4?Math.floor(n):0}
+  const st={t0:o.t,sleep:typeof o.s==='number'?u(o.s):null,woke:typeof o.w==='number'?u(o.w):null,log,base};
+  const made=typeof o.c==='number'&&isFinite(o.c)?o.c*1e3:latest(st);
+  return {st,made}}
+const latest=x=>Math.max(x.t0||0,x.sleep||0,x.woke||0,...D.map(d=>{const a=x.log&&x.log[d.id];return a&&a.length?a[a.length-1]:0}));
+let pend=null;
+document.addEventListener('click',e=>{
+  const q=s=>e.target.closest(s);let b;
+  if(q('#lang')){L=L==='ar'?'en':'ar';try{localStorage.setItem('eyedrops-lang',L)}catch(err){}applyStatic();lastHTML='';render();return}
+  if(q('#go'))return begin(Date.now());
+  if(q('#l-go')){const d=$('l-d').value,t=$('l-t').value;if(d&&t)begin(at(d,t));else $('l-t').focus();return}
+  if(q('#undo'))return undo();
+  if(q('#sleep')){const n=Date.now();return act({k:'sleep',t:n},()=>{S.sleep=n})}
+  if(q('#wake')){const n=Date.now();return act({k:'wake',t:n},()=>{S.sleep=null;S.woke=n})}
+  if(b=q('[data-tick]')){const dr=D.find(d=>d.id===b.dataset.tick),n=Date.now();if(dr)act({k:'tick',d:dr.id,t:n},()=>{S.log[dr.id].push(n)});return}
+  if(q('#cp')){if(!on()){$('msg').textContent=tr('m_first');return}const c=mkCode(),o=$('code-out');o.value=c;o.hidden=false;
+    const ok=()=>{$('msg').textContent=tr('m_copied')},no=()=>{o.focus();o.select();$('msg').textContent=tr('m_copy')};
+    try{navigator.clipboard.writeText(c).then(ok,no)}catch(err){no()}return}
+  if(b=q('[data-load]')){const src=$(b.dataset.load),m=$(b.dataset.load==='code-in'?'msg':'msg2');let rc;try{rc=readCode(src.value)}catch(err){if(m)m.textContent=tr('m_bad');return}
+    const mine=on()?latest(S):0;
+    if(mine>rc.made+60e3){pend={st:rc.st,src,m};if(m)m.innerHTML=tr('m_old',ftd(rc.made),ftd(mine))+'<span class="wb"><button type="button" id="force">'+tr('m_force')+'</button><button type="button" id="keep">'+tr('m_cancel')+'</button></span>';return}
+    act({k:'load'},()=>{Object.assign(S,rc.st)});src.value='';if(m)m.textContent=tr('m_ok');$('msg').textContent=tr('m_ok');return}
+  if(q('#force')&&pend){const p=pend;pend=null;act({k:'load'},()=>{Object.assign(S,p.st)});p.src.value='';if(p.m)p.m.textContent=tr('m_ok');return}
+  if(q('#keep')){const p=pend;pend=null;if(p&&p.m)p.m.textContent=tr('m_kept');if(p)p.src.value='';return}
+});
+const upd=()=>{if(sD.value&&sT.value&&on()){const t=at(sD.value,sT.value);if(t!==S.t0)act({k:'t0'},()=>{S.t0=t})}};
+sD.onchange=upd;sT.onchange=upd;
+let arm=null;const rs=$('reset');
+rs.onclick=()=>{if(arm){clearTimeout(arm);arm=null;rs.classList.remove('arm');rs.textContent=tr('over');act({k:'over'},()=>{S.t0=null;S.sleep=null;S.woke=null;S.log={pred:[],vig:[],viz:[]};S.base={}});try{window.scrollTo(0,0)}catch(e){}return}
+  rs.classList.add('arm');rs.textContent=tr('overArm');arm=setTimeout(()=>{arm=null;rs.classList.remove('arm');rs.textContent=tr('over')},4000)};
+const cdt=setInterval(()=>{const c=$('cd');if(!c)return;const left=Number(c.dataset.end)-Date.now();if(left<=0)render();else c.textContent=mmss(left)},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+window.addEventListener('pageshow',()=>render());
+window.addEventListener('storage',e=>{if(e.key!==K)return;try{const t=JSON.parse(e.newValue||'null');if(t&&typeof t==='object'){S=Object.assign({t0:null,sleep:null,woke:null,log:{pred:[],vig:[],viz:[]},base:{},hist:[]},t)}}catch(err){}lastHTML='';render()});
+// ---- reminders (Android app) ----
+const N=window.EyeNative||null;let perm='prompt',exact=true,rt=null;
+function remLine(at){
+  if(!N)return '';
+  if(perm==='granted')return '<p class="al">'+bell+'<span>'+tr('alarm','<b>'+ft(at)+'</b>')+'</span></p>';
+  if(perm==='denied')return '<p class="al">'+bell+'<span>'+tr('remoff')+'</span></p>';
+  return '<button class="zz" id="remon" style="margin:0 0 18px;background:#fff;color:#10324a;border-color:#fff">'+tr('remon')+'</button>';
+}
+function resched(){if(!N)return;clearTimeout(rt);rt=setTimeout(doResched,250)}
+async function doResched(){
+  try{
+    const p=await N.LN.getPending();
+    if(p.notifications.length)await N.LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))});
+    if(!on()||S.sleep||perm!=='granted')return;
+    const now=Date.now(),ds=D.map(dr=>({dr,due:dueOf(dr)})).filter(x=>x.due!=null).sort((a,b)=>a.due-b.due);
+    const gs=[];for(const x of ds){const g=gs[gs.length-1];if(g&&x.due-g.at<=GROUP)g.ds.push(x.dr);else gs.push({at:x.due,ds:[x.dr]})}
+    const list=[];
+    gs.slice(0,3).forEach((g,i)=>{
+      const at=g.at>now+5e3?g.at:now+15*6e4,body=g.ds.map(d=>d.name).join(' · ');
+      const base={channelId:'doses',smallIcon:'ic_stat_drop',iconColor:'#10324A',autoCancel:true,isExactNotification:exact,body};
+      list.push({...base,id:100+i,title:tr('n_title'),schedule:{at:new Date(at),allowWhileIdle:true}});
+      if(i===0)list.push({...base,id:200,title:tr('n_again'),schedule:{at:new Date(at+15*6e4),allowWhileIdle:true}});
+    });
+    if(list.length)await N.LN.schedule({notifications:list});
+  }catch(e){console.log('reminders',e)}
+}
+async function setupNative(){
+  if(!N)return;
+  try{await N.LN.createChannel({id:'doses',name:'Dose reminders',description:'Eye drop reminders',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#10324A'})}catch(e){}
+  try{perm=(await N.LN.checkPermissions()).display}catch(e){}
+  try{exact=(await N.LN.checkExactNotificationSetting()).exact_alarm==='granted'}catch(e){exact=false}
+  try{N.App.addListener('appStateChange',st=>{if(st.isActive){lastHTML='';render();resched()}})}catch(e){}
+  try{N.LN.addListener('localNotificationActionPerformed',()=>{lastHTML='';render()})}catch(e){}
+  lastHTML='';render();resched();
+}
+document.addEventListener('click',async e=>{if(!e.target.closest('#remon')||!N)return;try{perm=(await N.LN.requestPermissions()).display}catch(err){}lastHTML='';render();resched()});
+applyStatic();render();
+setupNative();
+const tick=setInterval(()=>{const a=document.activeElement;if(!on()||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')))return;render()},30000);
+}
+</script>
+</body>
+</html>

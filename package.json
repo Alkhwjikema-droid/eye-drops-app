@@ -1,0 +1,20 @@
+{
+  "name": "eye-drops-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eye drop tracker with dose reminders",
+  "scripts": {
+    "bundle": "esbuild src/native.js --bundle --format=iife --minify --outfile=www/native.js",
+    "sync": "npm run bundle && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
+    "esbuild": "^0.28.2"
+  }
+}
