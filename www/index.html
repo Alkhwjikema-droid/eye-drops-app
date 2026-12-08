@@ -11,13 +11,13 @@
    COLOUR white ground, deep harbour blue card, one colour per bottle: pink, tan, sky
    TYPE Atkinson Hyperlegible (made for low vision) with Noto Sans Arabic, large sizes
    LAYOUT laptop: due card + drops side by side; phone: title, due card, drops, log, ribbon */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1318);--ink:light-dark(#0f1b26,#eef3f7);--mute:light-dark(#566470,#9eacb8);--line:light-dark(#dde4ea,#26323c);--panel:light-dark(#f2f5f8,#151e26);--deep:#10324a;--night:#14193a;--on:light-dark(#fff,#0d1318);--pred:light-dark(#c93a72,#ff8db8);--vig:light-dark(#9a6a33,#e3b880);--viz:light-dark(#1b74a3,#72c6f0)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1318);--ink:light-dark(#0f1b26,#eef3f7);--mute:light-dark(#566470,#9eacb8);--line:light-dark(#dde4ea,#26323c);--panel:light-dark(#f2f5f8,#151e26);--deep:#10324a;--night:#14193a;--on:light-dark(#fff,#0d1318);--pillbg:light-dark(#dbe7f0,#1c3649);--tabon:light-dark(#10324a,#cfe6f7);--pred:light-dark(#c93a72,#ff8db8);--vig:light-dark(#9a6a33,#e3b880);--viz:light-dark(#1b74a3,#72c6f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,Roboto,"Segoe UI","Noto Sans Arabic",sans-serif;overflow-x:clip}
 [dir=rtl] body{line-height:1.65}
-.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px);padding-top:calc(12px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)));padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px);padding-top:calc(12px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)));padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
 [dir=rtl] h1{letter-spacing:0}
 h2{font-size:22px;line-height:1.25;margin:0 0 14px}
@@ -45,10 +45,10 @@ button{cursor:pointer}
 @media(max-width:600px){.now{display:none}}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--panel);font-size:15px;white-space:nowrap}
 </style>
+<div class="view" id="v-now">
 <header class="top">
   <h1 class="vh" data-t="title">Eye drop tracker</h1>
   <p class="sub" id="sub"></p>
-  <button class="lang" id="lang" lang="ar">العربية</button>
   <div class="now" id="now" hidden></div>
 </header>
 
@@ -101,8 +101,9 @@ button{cursor:pointer}
 .wb button{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid currentColor;background:transparent;font-weight:700}
 .wb button#keep{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
-<main class="main">
   <section class="next" aria-live="polite" id="next"></section>
+</div>
+<div class="view" id="v-plan" hidden>
 
 <style>
 .day{border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,26px)}
@@ -132,7 +133,6 @@ button{cursor:pointer}
     <p class="chg" id="chg"></p>
     <div class="lg"><h3 data-t="logh">Today’s log</h3><ul class="log" id="log"></ul></div>
   </section>
-</main>
 
 <style>
 .plan{margin-top:36px;border-top:1px solid var(--line);padding-top:28px}
@@ -157,6 +157,8 @@ button{cursor:pointer}
   <h2 data-t="plan">The whole plan</h2>
   <div id="ribbon"></div>
 </section>
+</div>
+<div class="view" id="v-more" hidden>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:36px}
@@ -173,21 +175,30 @@ button{cursor:pointer}
 .fine{font-size:14px;color:var(--mute);margin:0}
 .rs{justify-self:start;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .rs.arm{border-color:var(--pred);color:var(--pred);font-weight:700}
-.st summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px}
-.st summary::-webkit-details-marker{display:none}
-.st summary::after{content:'+';font-size:26px;color:var(--mute)}
-.st[open] summary::after{content:'−'}
-.st summary h2{margin:0}
-.st[open] summary{margin-bottom:14px}
+.lr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lr h2{margin:0}
+#v-more .two{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:0}
+#v-plan .plan{margin-top:24px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)));background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tab{display:grid;justify-items:center;align-content:center;gap:3px;min-height:62px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;padding:4px 0;-webkit-tap-highlight-color:transparent}
+.ti{position:relative;display:grid;place-items:center;width:64px;height:32px;border-radius:16px;transition:background .2s,color .2s}
+.ti svg{width:24px;height:24px}
+.tab.on{color:var(--ink)}
+.tab.on .ti{background:var(--pillbg);color:var(--tabon)}
+.bdg{position:absolute;top:1px;right:14px;width:11px;height:11px;border-radius:50%;background:var(--pred);box-shadow:0 0 0 2px var(--bg)}
+[dir=rtl] .bdg{right:auto;left:14px}
+.view{animation:vin .18s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .foot{color:var(--mute);font-size:14px;margin:32px 0 8px;max-width:70ch}
 </style>
 <div class="two">
+  <section class="card lr"><h2 data-t="langl">Language</h2><button class="lang" id="lang" lang="ar">العربية</button></section>
   <section class="card">
     <h2 data-t="howh">How to use the drops</h2>
     <ol class="tips" id="tips"></ol>
   </section>
-  <details class="card st">
-    <summary><h2 data-t="seth">Settings</h2></summary>
+  <section class="card">
+    <h2 data-t="seth">Settings</h2>
     <form class="f" id="set">
       <div class="row2"><label><span data-t="fdate">First drops: date</span> <input type="date" id="s-d"></label><label><span data-t="time">Time</span> <input type="time" id="s-t"></label></div>
       <button type="button" class="rs" id="reset" data-t="over">Start over</button>
@@ -199,16 +210,22 @@ button{cursor:pointer}
       <button type="button" class="rs" data-load="code-in" data-t="load">Load code</button>
       <p class="msg" id="msg" aria-live="polite"></p>
     </form>
-  </details>
+  </section>
 </div>
 <p class="foot" data-t="foot">This tracker follows the prescription written on 8 December 2026, timed from the first drops, with doses paused during sleep as the clinic advised. Your doctor’s instructions always come first. If your eye becomes very painful or red, or your vision gets worse, contact your clinic straight away. Everything is saved on this device only; use a transfer code to move it to another phone.</p>
 </div>
+</div>
+<nav class="tabs" aria-label="Sections">
+  <button class="tab on" data-v="now" aria-current="page"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.3 6 7.6 6 10.6A6 6 0 0 1 6 13.6C6 10.6 8.4 7.3 12 3z"/></svg><i class="bdg" id="bdg" hidden></i></span><span data-t="tab_now">Now</span></button>
+  <button class="tab" data-v="plan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><span data-t="tab_plan">Plan</span></button>
+  <button class="tab" data-v="more"><span class="ti"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg></span><span data-t="tab_more">More</span></button>
+</nav>
 
 <script src="native.js"></script>
 <script>
 {
 const T={
-en:{title:'Eye drop tracker',drops:'Your drops',logh:'Today',plan:'The plan',howh:'Tips',seth:'Settings',fdate:'Start date',time:'Time',over:'Start over',overArm:'Tap again to confirm',moveh:'Move to another phone',movep:'Send this code to the other phone and paste it there.',copy:'Copy code',paste:'Paste code',load:'Load',
+en:{title:'Eye drop tracker',tab_now:'Now',tab_plan:'Plan',tab_more:'More',langl:'Language',drops:'Your drops',logh:'Today',plan:'The plan',howh:'Tips',seth:'Settings',fdate:'Start date',time:'Time',over:'Start over',overArm:'Tap again to confirm',moveh:'Move to another phone',movep:'Send this code to the other phone and paste it there.',copy:'Copy code',paste:'Paste code',load:'Load',
 foot:'Your doctor’s instructions come first. Severe pain, redness or worse vision: call your clinic right away. Saved on this device only.',
 tips:['Wash your hands first.','One drop in <b>each eye</b>, unless told otherwise.','<b>Shake Pred Forte</b> before use.','Don’t touch the bottle tip to your eye.','<b>Reminders late or missing?</b> Settings → Battery → App launch → Eye Drops: turn off “Manage automatically” and turn on all three switches.'],
 notyet:'Not started yet',fin:'Plan finished {0}',dayof:'Day {0} of {1}',sleeping:'sleeping',
@@ -221,7 +238,7 @@ from:'{0}, {1}: {2}',stops:'{0} stops',nolog:'Nothing yet today.',nothing:'Nothi
 tailOn:'Last day: Vigamox {0} · Pred Forte {1} · Vizol / Artelac {2}',tailOff:'Dates appear once you start.',
 m_first:'Start the plan first.',m_copied:'Copied. Paste it on the other phone.',m_copy:'Copy the code above.',m_bad:'Code not valid. Copy and paste it again.',m_ok:'Loaded.',m_old:'This code is older than this phone’s record (code {0}, this phone {1}). Loading it would replace the newer taps.',m_force:'Load anyway',m_cancel:'Keep this phone’s record',m_kept:'Kept this phone’s record.',
 yest:'yesterday {0}',short:{pred:'Reduces inflammation',vig:'Antibiotic',viz:'Lubricant'}},
-ar:{title:'متابعة قطرات العين',drops:'قطراتك',logh:'اليوم',plan:'الخطة',howh:'نصائح',seth:'الإعدادات',fdate:'تاريخ البدء',time:'الوقت',over:'البدء من جديد',overArm:'اضغط مرة أخرى للتأكيد',moveh:'النقل إلى جوال آخر',movep:'أرسل هذا الرمز إلى الجوال الآخر والصقه هناك.',copy:'نسخ الرمز',paste:'الصق الرمز',load:'تحميل',
+ar:{title:'متابعة قطرات العين',tab_now:'الآن',tab_plan:'الخطة',tab_more:'المزيد',langl:'اللغة',drops:'قطراتك',logh:'اليوم',plan:'الخطة',howh:'نصائح',seth:'الإعدادات',fdate:'تاريخ البدء',time:'الوقت',over:'البدء من جديد',overArm:'اضغط مرة أخرى للتأكيد',moveh:'النقل إلى جوال آخر',movep:'أرسل هذا الرمز إلى الجوال الآخر والصقه هناك.',copy:'نسخ الرمز',paste:'الصق الرمز',load:'تحميل',
 foot:'تعليمات طبيبك تأتي أولاً. ألم شديد أو احمرار أو ضعف في النظر: اتصل بعيادتك فوراً. يُحفظ على هذا الجهاز فقط.',
 tips:['اغسل يديك أولاً.','قطرة واحدة في <b>كل عين</b>، ما لم يُطلب غير ذلك.','<b>رجّ Pred Forte</b> قبل الاستخدام.','لا تلمس العين بطرف العبوة.','<b>التذكير يتأخر أو لا يظهر؟</b> الإعدادات ← البطارية ← تشغيل التطبيقات ← Eye Drops: أوقف «الإدارة تلقائياً» وشغّل المفاتيح الثلاثة.'],
 notyet:'لم تبدأ بعد',fin:'انتهت الخطة {0}',dayof:'اليوم {0} من {1}',sleeping:'نائم',
@@ -352,7 +369,10 @@ function renderRibbon(){
     '<div class="axis">'+[0,3,10,17,24].map((t,i)=>{const d=add(s,t);return '<span style="'+P+':'+(t/span*100)+'%">'+(!on()?tr('dayn',t+1):i===0||d.getDate()<=7?d.toLocaleDateString(LOC(),{day:'numeric',month:'short'}):d.getDate())+'</span>'}).join('')+'</div>'+
     '<p class="tail">'+(on()?tr('tailOn',fd(S.t0+7*DAY-1),fd(S.t0+24*DAY-1),fdl(END()-1)):tr('tailOff'))+'</p>';
 }
-function render(){renderHead();renderNext();renderDrops();renderRibbon();fill()}
+let tab='now';
+function show(v){tab=v;for(const x of ['now','plan','more']){$('v-'+x).hidden=x!==v;const b=document.querySelector('.tab[data-v="'+x+'"]');b.classList.toggle('on',x===v);if(x===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}try{window.scrollTo(0,0)}catch(e){}badge()}
+function badge(){const g=on()&&!S.sleep?group():null,d=!!(g&&g.items.some(x=>x.due!=null&&x.due<=Date.now()+60e3));$('bdg').hidden=!(d&&tab!=='now')}
+function render(){renderHead();renderNext();renderDrops();renderRibbon();fill();badge()}
 const sD=$('s-d'),sT=$('s-t'),pad=n=>String(n).padStart(2,'0');
 function fill(){if(document.activeElement===sD||document.activeElement===sT)return;if(on()){const d=new Date(S.t0);sD.value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());sT.value=pad(d.getHours())+':'+pad(d.getMinutes())}else{sD.value='';sT.value=''}}
 const at=(ds,ts)=>{const a=ds.split('-').map(Number),b=ts.split(':').map(Number);return new Date(a[0],a[1]-1,a[2],b[0],b[1]).getTime()};
@@ -371,6 +391,7 @@ const latest=x=>Math.max(x.t0||0,x.sleep||0,x.woke||0,...D.map(d=>{const a=x.log
 let pend=null;
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
+  if(b=q('.tab')){show(b.dataset.v);return}
   if(q('#lang')){L=L==='ar'?'en':'ar';try{localStorage.setItem('eyedrops-lang',L)}catch(err){}applyStatic();lastHTML='';render();return}
   if(q('#go'))return begin(Date.now());
   if(q('#l-go')){const d=$('l-d').value,t=$('l-t').value;if(d&&t)begin(at(d,t));else $('l-t').focus();return}
@@ -391,7 +412,7 @@ document.addEventListener('click',e=>{
 const upd=()=>{if(sD.value&&sT.value&&on()){const t=at(sD.value,sT.value);if(t!==S.t0)act({k:'t0'},()=>{S.t0=t})}};
 sD.onchange=upd;sT.onchange=upd;
 let arm=null;const rs=$('reset');
-rs.onclick=()=>{if(arm){clearTimeout(arm);arm=null;rs.classList.remove('arm');rs.textContent=tr('over');act({k:'over'},()=>{S.t0=null;S.sleep=null;S.woke=null;S.log={pred:[],vig:[],viz:[]};S.base={}});try{window.scrollTo(0,0)}catch(e){}return}
+rs.onclick=()=>{if(arm){clearTimeout(arm);arm=null;rs.classList.remove('arm');rs.textContent=tr('over');act({k:'over'},()=>{S.t0=null;S.sleep=null;S.woke=null;S.log={pred:[],vig:[],viz:[]};S.base={}});show('now');return}
   rs.classList.add('arm');rs.textContent=tr('overArm');arm=setTimeout(()=>{arm=null;rs.classList.remove('arm');rs.textContent=tr('over')},4000)};
 const cdt=setInterval(()=>{const c=$('cd');if(!c)return;const left=Number(c.dataset.end)-Date.now();if(left<=0)render();else c.textContent=mmss(left)},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
@@ -428,8 +449,8 @@ async function setupNative(){
   try{await N.LN.createChannel({id:'doses',name:'Dose reminders',description:'Eye drop reminders',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#10324A'})}catch(e){}
   try{perm=(await N.LN.checkPermissions()).display}catch(e){}
   try{exact=(await N.LN.checkExactNotificationSetting()).exact_alarm==='granted'}catch(e){exact=false}
-  try{N.App.addListener('appStateChange',st=>{if(st.isActive){lastHTML='';render();resched()}})}catch(e){}
-  try{N.LN.addListener('localNotificationActionPerformed',()=>{lastHTML='';render()})}catch(e){}
+  try{N.App.addListener('appStateChange',st=>{if(st.isActive){lastHTML='';show('now');render();resched()}})}catch(e){}
+  try{N.LN.addListener('localNotificationActionPerformed',()=>{lastHTML='';show('now');render()})}catch(e){}
   lastHTML='';render();resched();
 }
 document.addEventListener('click',async e=>{if(!e.target.closest('#remon')||!N)return;try{perm=(await N.LN.requestPermissions()).display}catch(err){}lastHTML='';render();resched()});
