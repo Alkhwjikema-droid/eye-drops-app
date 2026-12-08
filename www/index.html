@@ -80,6 +80,9 @@ button{cursor:pointer}
 .ck{margin-inline-start:auto;flex:none;width:32px;height:32px;border-radius:50%;border:2.5px solid rgba(255,255,255,.75)}
 .bb:hover .ck,.bb:active .ck{background:rgba(255,255,255,.25)}
 .gap{font-size:15px;opacity:.85;margin:14px 0 0}
+.gate{text-align:center;padding:8px 0}
+.gate svg{width:64px;height:64px;margin:4px auto 6px;display:block;opacity:.95}
+.gate .done{margin:8px 0}
 .just{margin:14px 0 0;padding:0;list-style:none;font-size:15px}
 .just li{display:flex;align-items:center;gap:10px;min-height:32px}
 .done{font-size:24px;font-weight:700;margin:8px 0}
@@ -232,7 +235,8 @@ button.rw{width:100%;flex-wrap:nowrap;border:0;background:none;text-align:start;
 .edr{display:none;padding:0 18px 16px}
 .it.ed .edr{display:grid;gap:12px}
 .sg{display:inline-flex;flex:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;margin-inline-end:10px}
-.sg>*{flex:none;min-height:40px;min-width:44px;padding:0 12px;white-space:nowrap;border:0;border-radius:9px;background:none;display:grid;place-items:center;font-weight:700;color:var(--mute)}
+.sg{max-width:100%}
+.sg>*{flex:none;min-height:42px;min-width:44px;padding:0 10px;font-size:15px;white-space:nowrap;border:0;border-radius:9px;background:none;display:grid;place-items:center;font-weight:700;color:var(--mute)}
 .sg .on{background:var(--deep);color:#fff}
 .sg [data-size="1"]{font-size:15px}.sg [data-size="1.15"]{font-size:19px}.sg [data-size="1.3"]{font-size:23px}
 .btn{flex:none;min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:var(--deep);color:#fff;font-weight:700;margin-inline-end:10px;white-space:nowrap}
@@ -252,6 +256,7 @@ button.rw{width:100%;flex-wrap:nowrap;border:0;background:none;text-align:start;
 <div class="grp"><p class="gh" data-t="g_display">Display</p><div class="lst">
   <div class="it"><div class="rw"><span class="lbl" data-t="langl">Language</span><button type="button" class="sg" id="lang" aria-label="Language"><span data-l="en">English</span><span data-l="ar" lang="ar">العربية</span></button></div></div>
   <div class="it"><div class="rw"><span class="lbl" data-t="textsize">Text size</span><span class="sg" role="group" aria-label="Text size"><button type="button" data-size="1" aria-label="Normal">A</button><button type="button" data-size="1.15" aria-label="Large">A</button><button type="button" data-size="1.3" aria-label="Extra large">A</button></span></div></div>
+  <div class="it"><div class="rw"><span class="lbl" data-t="theme">Theme</span><span class="sg" role="group" aria-label="Theme"><button type="button" data-th="system" data-t="th_sys">System</button><button type="button" data-th="light" data-t="th_light">Light</button><button type="button" data-th="dark" data-t="th_dark">Dark</button></span></div></div>
 </div></div>
 <div class="grp" id="g-rem"><p class="gh" data-t="g_rem">Notifications</p><div class="lst">
   <div class="it"><div class="rw"><span class="lbl" data-t="rem">Dose notifications</span><span id="remval"></span><button type="button" class="info" aria-label="More information"><span>?</span></button></div><p class="hp" id="remhelp"></p></div>
@@ -286,7 +291,7 @@ button.rw{width:100%;flex-wrap:nowrap;border:0;background:none;text-align:start;
 <script>
 {
 const T={
-en:{title:'Eye drop tracker',tab_now:'Now',tab_plan:'Plan',tab_more:'More',langl:'Language',g_display:'Display',textsize:'Text size',g_rem:'Notifications',rem:'Dose notifications',turnon:'Turn on',ron:'On',roff:'Off',i_rem:'A notification comes at each dose time, and again 15 minutes later if a drop isn’t ticked. If notifications come late: Settings → Battery → App launch → Eye Drops → turn off “Manage automatically” and turn on all three switches.',g_treat:'Treatment',started:'Started',i_start:'The weekly changes count from this moment. Change it only if it was entered wrong.',copyl:'Copy this phone’s code',i_over:'Clears the whole record. You can tap Undo on the Now tab right after.',drops:'Your drops',logh:'Today',plan:'The plan',howh:'Tips',seth:'Settings',fdate:'Start date',time:'Time',over:'Start over',overArm:'Tap again to confirm',moveh:'Move to another phone',movep:'Send this code to the other phone and paste it there.',copy:'Copy',paste:'Paste by hand',load:'Retrieve',pasteret:'Paste & retrieve',retl:'Retrieve data',i_ret:'Copy the code on the other phone first, then tap Paste & retrieve here.',m_clip:'No code found on the clipboard. Copy it again, or paste it below.',
+en:{title:'Eye drop tracker',tab_now:'Now',tab_plan:'Plan',tab_more:'More',langl:'Language',g_display:'Display',textsize:'Text size',theme:'Theme',th_sys:'System',th_light:'Light',th_dark:'Dark',g_title:'Turn on notifications to start',g_why:'The app alerts you at every dose time, even when it’s closed.',g_denied:'Notifications are blocked. Open Settings → Apps → Eye Drops → Notifications, turn them on, then come back here.',g_try:'Try again',g_rem:'Notifications',rem:'Dose notifications',turnon:'Turn on',ron:'On',roff:'Off',i_rem:'A notification comes at each dose time, and again 15 minutes later if a drop isn’t ticked. If notifications come late: Settings → Battery → App launch → Eye Drops → turn off “Manage automatically” and turn on all three switches.',g_treat:'Treatment',started:'Started',i_start:'The weekly changes count from this moment. Change it only if it was entered wrong.',copyl:'Copy this phone’s code',i_over:'Clears the whole record. You can tap Undo on the Now tab right after.',drops:'Your drops',logh:'Today',plan:'The plan',howh:'Tips',seth:'Settings',fdate:'Start date',time:'Time',over:'Start over',overArm:'Tap again to confirm',moveh:'Move to another phone',movep:'Send this code to the other phone and paste it there.',copy:'Copy',paste:'Paste by hand',load:'Retrieve',pasteret:'Paste & retrieve',retl:'Retrieve data',i_ret:'Copy the code on the other phone first, then tap Paste & retrieve here.',m_clip:'No code found on the clipboard. Copy it again, or paste it below.',
 foot:'Your doctor’s instructions come first. Severe pain, redness or worse vision: call your clinic right away.',
 tips:['Wash your hands first.','One drop in <b>each eye</b>, unless told otherwise.','<b>Shake Pred Forte</b> before use.','Don’t touch the bottle tip to your eye.'],
 notyet:'Not started yet',fin:'Plan finished {0}',dayof:'Day {0} of {1}',sleeping:'sleeping',
@@ -299,7 +304,7 @@ from:'{0}, {1}: {2}',stops:'{0} stops',nolog:'Nothing yet today.',nothing:'Nothi
 tailOn:'Last day: Vigamox {0} · Pred Forte {1} · Vizol / Artelac {2}',tailOff:'Dates appear once you start.',
 m_first:'Start the plan first.',m_copied:'Copied. Paste it on the other phone.',m_copy:'Copy the code above.',m_bad:'Code not valid. Copy and paste it again.',m_ok:'Data retrieved.',m_old:'This code is older than this phone’s record (code {0}, this phone {1}). Retrieving it would replace the newer taps.',m_force:'Retrieve anyway',m_cancel:'Keep this phone’s record',m_kept:'Kept this phone’s record.',
 yest:'yesterday {0}',short:{pred:'Reduces inflammation',vig:'Antibiotic',viz:'Lubricant'}},
-ar:{title:'متابعة قطرات العين',tab_now:'الآن',tab_plan:'الخطة',tab_more:'المزيد',langl:'اللغة',g_display:'العرض',textsize:'حجم الخط',g_rem:'الإشعارات',rem:'إشعارات الجرعات',turnon:'تشغيل',ron:'مفعّل',roff:'متوقف',i_rem:'يصلك إشعار في موعد كل جرعة، ومرة أخرى بعد 15 دقيقة إذا لم تضغط على القطرة. إذا تأخرت الإشعارات: الإعدادات ← البطارية ← تشغيل التطبيقات ← Eye Drops ← أوقف «الإدارة تلقائياً» وشغّل المفاتيح الثلاثة.',g_treat:'العلاج',started:'وقت البدء',i_start:'تُحسب التغييرات الأسبوعية من هذه اللحظة. غيّره فقط إذا أُدخل بشكل خاطئ.',copyl:'نسخ رمز هذا الجوال',i_over:'يمسح السجل كاملاً. يمكنك الضغط على «تراجع» في تبويب الآن بعدها مباشرة.',drops:'قطراتك',logh:'اليوم',plan:'الخطة',howh:'نصائح',seth:'الإعدادات',fdate:'تاريخ البدء',time:'الوقت',over:'البدء من جديد',overArm:'اضغط مرة أخرى للتأكيد',moveh:'النقل إلى جوال آخر',movep:'أرسل هذا الرمز إلى الجوال الآخر والصقه هناك.',copy:'نسخ',paste:'لصق يدوي',load:'استرجاع',pasteret:'لصق واسترجاع',retl:'استرجاع البيانات',i_ret:'انسخ الرمز من الجوال الآخر أولاً، ثم اضغط «لصق واسترجاع» هنا.',m_clip:'لم يُعثر على رمز في الحافظة. انسخه مرة أخرى، أو الصقه في الأسفل.',
+ar:{title:'متابعة قطرات العين',tab_now:'الآن',tab_plan:'الخطة',tab_more:'المزيد',langl:'اللغة',g_display:'العرض',textsize:'حجم الخط',theme:'المظهر',th_sys:'النظام',th_light:'فاتح',th_dark:'داكن',g_title:'فعّل الإشعارات للبدء',g_why:'ينبهك التطبيق في موعد كل جرعة، حتى وهو مغلق.',g_denied:'الإشعارات محظورة. افتح الإعدادات ← التطبيقات ← Eye Drops ← الإشعارات، وشغّلها، ثم ارجع هنا.',g_try:'حاول مرة أخرى',g_rem:'الإشعارات',rem:'إشعارات الجرعات',turnon:'تشغيل',ron:'مفعّل',roff:'متوقف',i_rem:'يصلك إشعار في موعد كل جرعة، ومرة أخرى بعد 15 دقيقة إذا لم تضغط على القطرة. إذا تأخرت الإشعارات: الإعدادات ← البطارية ← تشغيل التطبيقات ← Eye Drops ← أوقف «الإدارة تلقائياً» وشغّل المفاتيح الثلاثة.',g_treat:'العلاج',started:'وقت البدء',i_start:'تُحسب التغييرات الأسبوعية من هذه اللحظة. غيّره فقط إذا أُدخل بشكل خاطئ.',copyl:'نسخ رمز هذا الجوال',i_over:'يمسح السجل كاملاً. يمكنك الضغط على «تراجع» في تبويب الآن بعدها مباشرة.',drops:'قطراتك',logh:'اليوم',plan:'الخطة',howh:'نصائح',seth:'الإعدادات',fdate:'تاريخ البدء',time:'الوقت',over:'البدء من جديد',overArm:'اضغط مرة أخرى للتأكيد',moveh:'النقل إلى جوال آخر',movep:'أرسل هذا الرمز إلى الجوال الآخر والصقه هناك.',copy:'نسخ',paste:'لصق يدوي',load:'استرجاع',pasteret:'لصق واسترجاع',retl:'استرجاع البيانات',i_ret:'انسخ الرمز من الجوال الآخر أولاً، ثم اضغط «لصق واسترجاع» هنا.',m_clip:'لم يُعثر على رمز في الحافظة. انسخه مرة أخرى، أو الصقه في الأسفل.',
 foot:'تعليمات طبيبك تأتي أولاً. ألم شديد أو احمرار أو ضعف في النظر: اتصل بعيادتك فوراً.',
 tips:['اغسل يديك أولاً.','قطرة واحدة في <b>كل عين</b>، ما لم يُطلب غير ذلك.','<b>رجّ Pred Forte</b> قبل الاستخدام.','لا تلمس العين بطرف العبوة.'],
 notyet:'لم تبدأ بعد',fin:'انتهت الخطة {0}',dayof:'اليوم {0} من {1}',sleeping:'نائم',
@@ -397,6 +402,9 @@ let lastHTML='';
 function renderNext(){const el=$('next'),h=nextHTML();el.classList.toggle('sleep',!!S.sleep);if(h!==lastHTML||!el.firstChild){el.innerHTML=h;lastHTML=h}}
 function nextHTML(){
   const el={set innerHTML(v){this.v=v},classList:{toggle(){}}},now=Date.now();el.classList.toggle('sleep',!!S.sleep);
+  if(!on()&&N&&perm!=='granted'){
+    return '<div class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><p class="done">'+tr('g_title')+'</p><p class="nr" style="margin:0">'+tr(perm==='denied'?'g_denied':'g_why')+'</p><button class="go remon">'+tr(perm==='denied'?'g_try':'remon')+'</button></div>';
+  }
   if(!on()){const n=new Date(),p=x=>String(x).padStart(2,'0'),dv=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());
     el.innerHTML='<p class="nl">'+tr('ready')+'</p><button class="go" id="go">'+tr('gofirst')+'</button>'+
     '<details><summary>'+tr('already')+'</summary><div class="late-f"><label>'+tr('date')+' <input type="date" id="l-d" value="'+dv+'"></label><label>'+tr('time')+' <input type="time" id="l-t"></label><button type="button" id="l-go">'+tr('set')+'</button></div></details>'+
@@ -440,6 +448,10 @@ let tab='now';
 function show(v){tab=v;for(const x of ['now','plan','more']){$('v-'+x).hidden=x!==v;const b=document.querySelector('.tab[data-v="'+x+'"]');b.classList.toggle('on',x===v);if(x===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}try{window.scrollTo(0,0)}catch(e){}badge()}
 function badge(){const g=on()&&!S.sleep?group():null,d=!!(g&&g.items.some(x=>x.due!=null&&x.due<=Date.now()+60e3));$('bdg').hidden=!(d&&tab!=='now')}
 let Z=1;try{Z=Number(localStorage.getItem('eyedrops-size'))||1}catch(e){}
+let TH='system';try{TH=localStorage.getItem('eyedrops-theme')||'system'}catch(e){}
+function applyTheme(){const R=document.documentElement;if(TH==='system')delete R.dataset.theme;else R.dataset.theme=TH;
+  document.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===TH));
+  const n=window.EyeNative;if(n&&n.setBars)n.setBars(TH==='dark'?'DARK':TH==='light'?'LIGHT':'DEFAULT')}
 function applySize(){document.documentElement.style.setProperty('--z',Z);document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('on',Number(b.dataset.size)===Z))}
 function renderMore(){
   document.querySelectorAll('#lang [data-l]').forEach(x=>x.classList.toggle('on',x.dataset.l===L));
@@ -470,6 +482,7 @@ document.addEventListener('click',e=>{
   if(b=q('.tab')){show(b.dataset.v);return}
   if(b=q('.info')){b.closest('.it').classList.toggle('op');return}
   if(b=q('[data-ed]')){b.closest('.it').classList.toggle('ed');return}
+  if(b=q('[data-th]')){TH=b.dataset.th;try{localStorage.setItem('eyedrops-theme',TH)}catch(err){}applyTheme();return}
   if(b=q('[data-size]')){Z=Number(b.dataset.size);try{localStorage.setItem('eyedrops-size',String(Z))}catch(err){}applySize();return}
   if(q('#lang')){L=L==='ar'?'en':'ar';try{localStorage.setItem('eyedrops-lang',L)}catch(err){}applyStatic();lastHTML='';render();return}
   if(q('#go'))return begin(Date.now());
@@ -528,7 +541,7 @@ async function setupNative(){
   try{await N.LN.createChannel({id:'doses',name:'Dose notifications',description:'Eye drop notifications',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#10324A'})}catch(e){}
   try{perm=(await N.LN.checkPermissions()).display}catch(e){}
   try{exact=(await N.LN.checkExactNotificationSetting()).exact_alarm==='granted'}catch(e){exact=false}
-  try{N.App.addListener('appStateChange',st=>{if(st.isActive){lastHTML='';show('now');render();resched()}})}catch(e){}
+  try{N.App.addListener('appStateChange',async st=>{if(st.isActive){try{perm=(await N.LN.checkPermissions()).display}catch(err){}lastHTML='';show('now');render();resched()}})}catch(e){}
   try{N.LN.addListener('localNotificationActionPerformed',()=>{lastHTML='';show('now');render()})}catch(e){}
   lastHTML='';render();resched();
 }
@@ -541,7 +554,7 @@ document.addEventListener('click',async e=>{
   src.value=t;document.querySelector('[data-load="'+id+'"]').click();
 });
 document.addEventListener('click',async e=>{if(!e.target.closest('.remon')||!N)return;try{perm=(await N.LN.requestPermissions()).display}catch(err){}lastHTML='';render();resched()});
-applySize();applyStatic();render();
+applySize();applyTheme();applyStatic();render();
 setupNative();
 const tick=setInterval(()=>{const a=document.activeElement;if(!on()||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')))return;render()},30000);
 }
