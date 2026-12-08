@@ -325,6 +325,7 @@ const ub=()=>{const h=S.hist[S.hist.length-1];if(!h)return '';return '<div class
 const bell='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg>';
 const GAP=3*6e4;
 const lastAny=()=>Math.max(-Infinity,...D.map(d=>lastOf(d)??-Infinity));
+const hms=ms=>{const s=Math.max(0,Math.ceil(ms/1e3)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):m+':'+p(x)};
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1e3));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let lastHTML='';
 function renderNext(){const el=$('next'),h=nextHTML();el.classList.toggle('sleep',!!S.sleep);if(h!==lastHTML||!el.firstChild){el.innerHTML=h;lastHTML=h}}
@@ -339,7 +340,7 @@ function nextHTML(){
   if(!g){el.innerHTML='<p class="nl">'+tr('alldone')+'</p><p class="done">'+tr('finished')+'</p>'+ub();return el.v}
   const gl=GAP-(now-lastAny()),wait=gl>0&&g.items.some(x=>x.due!=null&&x.due<=now+60e3);
   const due=g.at<=now+60e3,late=due&&now-g.at>10*6e4&&g.at>S.t0&&!(S.woke&&g.at<S.woke);
-  el.innerHTML=(due?'':'<p class="nl">'+tr('nextd')+'</p>')+'<p class="nt">'+(due?tr('now'):ft(g.at))+'</p><p class="nr">'+(due&&wait?tr('waitx','<span class="cd" id="cd" data-end="'+(lastAny()+GAP)+'">'+mmss(gl)+'</span>'):due?(late?tr('wasdue',ft(g.at)):tr('whenready')):tr('inx',dur(g.at-now)))+'</p>'+
+  el.innerHTML=(due?'':'<p class="nl">'+tr('nextd')+'</p>')+'<p class="nt">'+(due?tr('now'):ft(g.at))+'</p><p class="nr">'+(due&&wait?tr('waitx','<span class="cd" id="cd" data-end="'+(lastAny()+GAP)+'">'+mmss(gl)+'</span>'):due?(late?tr('wasdue',ft(g.at)):tr('whenready')):tr('inx','<span class="cd" id="cd2" data-end="'+g.at+'">'+hms(g.at-now)+'</span>'))+'</p>'+
     (due?'':remLine(g.at))+'<div class="big">'+
     g.items.map(x=>{const head='<span class="dot"></span><span><b class="en">'+x.dr.name+'</b><small>';
       if(x.done!=null)return '<button class="bb ok" disabled style="--c:'+x.dr.c+'">'+head+'✓ '+ft(x.done)+'</small></span><span class="ck on" aria-hidden="true"></span></button>';
@@ -414,7 +415,7 @@ sD.onchange=upd;sT.onchange=upd;
 let arm=null;const rs=$('reset');
 rs.onclick=()=>{if(arm){clearTimeout(arm);arm=null;rs.classList.remove('arm');rs.textContent=tr('over');act({k:'over'},()=>{S.t0=null;S.sleep=null;S.woke=null;S.log={pred:[],vig:[],viz:[]};S.base={}});show('now');return}
   rs.classList.add('arm');rs.textContent=tr('overArm');arm=setTimeout(()=>{arm=null;rs.classList.remove('arm');rs.textContent=tr('over')},4000)};
-const cdt=setInterval(()=>{const c=$('cd');if(!c)return;const left=Number(c.dataset.end)-Date.now();if(left<=0)render();else c.textContent=mmss(left)},1000);
+const cdt=setInterval(()=>{for(const c of [$('cd'),$('cd2')]){if(!c)continue;const left=Number(c.dataset.end)-Date.now();if(left<=0){render();return}c.textContent=c.id==='cd'?mmss(left):hms(left)}},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 window.addEventListener('pageshow',()=>render());
 window.addEventListener('storage',e=>{if(e.key!==K)return;try{const t=JSON.parse(e.newValue||'null');if(t&&typeof t==='object'){S=Object.assign({t0:null,sleep:null,woke:null,log:{pred:[],vig:[],viz:[]},base:{},hist:[]},t)}}catch(err){}lastHTML='';render()});
