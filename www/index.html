@@ -356,7 +356,7 @@ function group(){
   const first=Math.min(...ds.map(x=>x.due)),cut=Math.max(first,now)+GROUP,live=first<=now+SOON;
   // keep drops ticked in the last 20 min in place (as done) while this dose is still being given, so buttons never shift under a finger
   const items=D.map(dr=>{const x=ds.find(y=>y.dr===dr),l=lastOf(dr);
-    if(x&&x.due<=cut)return x;
+    if(x&&x.due<=cut&&!(l!=null&&now-l<GROUP&&x.due>now))return x; // TEST BUILD: keep a just-ticked drop shown as done until it is due again
     if(live&&l!=null&&now-l<GROUP)return {dr,done:l};
     return null}).filter(Boolean);
   return {at:first,items};
