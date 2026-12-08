@@ -219,6 +219,7 @@ html{zoom:var(--z,1)}
 #remval .val{margin-inline-end:4px}
 .rw .lbl{flex:1 0 auto;font-size:17px;font-weight:600;white-space:nowrap}
 .rw .val{flex:0 1 auto;color:var(--mute);font-size:16px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+button.rw .lbl{flex:1 1 auto;min-width:min-content;white-space:normal}
 button.rw{width:100%;flex-wrap:nowrap;border:0;background:none;text-align:start;font:inherit;color:inherit}
 .chev{width:20px;height:20px;color:var(--mute);flex:none;margin-inline-end:10px;transition:transform .2s}
 [dir=rtl] .chev{transform:scaleX(-1)}
@@ -264,8 +265,9 @@ button.rw{width:100%;flex-wrap:nowrap;border:0;background:none;text-align:start;
 <div class="grp"><p class="gh" data-t="moveh">Move to another phone</p><div class="lst">
   <div class="it"><div class="rw"><span class="lbl" data-t="copyl">Copy this phone’s code</span><button type="button" class="btn" id="cp" data-t="copy">Copy</button><button type="button" class="info" aria-label="More information"><span>?</span></button></div><p class="hp" data-t="movep">Send this code to the other phone and paste it there.</p>
     <textarea id="code-out" readonly hidden aria-label="Transfer code"></textarea></div>
-  <div class="it"><button type="button" class="rw" data-ed><span class="lbl" data-t="paste">Paste a code</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
-    <div class="edr f2"><textarea id="code-in" rows="3" aria-label="Transfer code"></textarea><button type="button" class="btn" data-load="code-in" data-t="load" style="justify-self:start">Load</button></div></div>
+  <div class="it" id="it-ret"><div class="rw"><span class="lbl" data-t="retl">Retrieve data</span><button type="button" class="btn" data-paste="code-in" data-t="pasteret">Paste &amp; retrieve</button><button type="button" class="info" aria-label="More information"><span>?</span></button></div><p class="hp" data-t="i_ret">Copy the code on the other phone first, then tap Paste &amp; retrieve here.</p></div>
+  <div class="it" id="it-man"><button type="button" class="rw" data-ed><span class="lbl" data-t="paste" style="font-weight:500;color:var(--mute)">Paste by hand</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="edr f2"><textarea id="code-in" rows="3" aria-label="Transfer code"></textarea><button type="button" class="btn" data-load="code-in" data-t="load" style="justify-self:start">Retrieve</button></div></div>
   <p class="msgr" id="msg" aria-live="polite"></p>
 </div></div>
 <div class="grp"><div class="lst">
@@ -284,31 +286,31 @@ button.rw{width:100%;flex-wrap:nowrap;border:0;background:none;text-align:start;
 <script>
 {
 const T={
-en:{title:'Eye drop tracker',tab_now:'Now',tab_plan:'Plan',tab_more:'More',langl:'Language',g_display:'Display',textsize:'Text size',g_rem:'Notifications',rem:'Dose notifications',turnon:'Turn on',ron:'On',roff:'Off',i_rem:'A notification comes at each dose time, and again 15 minutes later if a drop isn’t ticked. If notifications come late: Settings → Battery → App launch → Eye Drops → turn off “Manage automatically” and turn on all three switches.',g_treat:'Treatment',started:'Started',i_start:'The weekly changes count from this moment. Change it only if it was entered wrong.',copyl:'Copy this phone’s code',i_over:'Clears the whole record. You can tap Undo on the Now tab right after.',drops:'Your drops',logh:'Today',plan:'The plan',howh:'Tips',seth:'Settings',fdate:'Start date',time:'Time',over:'Start over',overArm:'Tap again to confirm',moveh:'Move to another phone',movep:'Send this code to the other phone and paste it there.',copy:'Copy',paste:'Paste a code',load:'Load',
+en:{title:'Eye drop tracker',tab_now:'Now',tab_plan:'Plan',tab_more:'More',langl:'Language',g_display:'Display',textsize:'Text size',g_rem:'Notifications',rem:'Dose notifications',turnon:'Turn on',ron:'On',roff:'Off',i_rem:'A notification comes at each dose time, and again 15 minutes later if a drop isn’t ticked. If notifications come late: Settings → Battery → App launch → Eye Drops → turn off “Manage automatically” and turn on all three switches.',g_treat:'Treatment',started:'Started',i_start:'The weekly changes count from this moment. Change it only if it was entered wrong.',copyl:'Copy this phone’s code',i_over:'Clears the whole record. You can tap Undo on the Now tab right after.',drops:'Your drops',logh:'Today',plan:'The plan',howh:'Tips',seth:'Settings',fdate:'Start date',time:'Time',over:'Start over',overArm:'Tap again to confirm',moveh:'Move to another phone',movep:'Send this code to the other phone and paste it there.',copy:'Copy',paste:'Paste by hand',load:'Retrieve',pasteret:'Paste & retrieve',retl:'Retrieve data',i_ret:'Copy the code on the other phone first, then tap Paste & retrieve here.',m_clip:'No code found on the clipboard. Copy it again, or paste it below.',
 foot:'Your doctor’s instructions come first. Severe pain, redness or worse vision: call your clinic right away.',
 tips:['Wash your hands first.','One drop in <b>each eye</b>, unless told otherwise.','<b>Shake Pred Forte</b> before use.','Don’t touch the bottle tip to your eye.'],
 notyet:'Not started yet',fin:'Plan finished {0}',dayof:'Day {0} of {1}',sleeping:'sleeping',
 ready:'Start',gofirst:'I’m using my first drops now',already:'Started earlier?',date:'Date',set:'Set',gotcode:'Have a code from another phone?',
 sleepsince:'Sleeping since {0}',awake:'I’m awake',alldone:'All done',finished:'Every drop finished. Well done.',
 nextd:'Next',now:'Now',wasdue:'Due since {0}',whenready:'Tap each drop after use',inx:'in {0}',tapdone:'Tap when done',waitx:'Next drop in {0}',tosleep:'Going to sleep',alarm:'Notification at {0}',remon:'Turn on notifications',remoff:'Notifications are off. Turn them on in Settings → Apps → Eye Drops → Notifications.',n_title:'Eye drops due',n_again:'Still due: eye drops',
-undo:'Undo',a_start:'Started',a_sleep:'Slept {0}',a_wake:'Woke {0}',a_tick:'✓ {0} {1}',a_load:'Code loaded',a_t0:'Start time changed',a_over:'Restarted',
+undo:'Undo',a_start:'Started',a_sleep:'Slept {0}',a_wake:'Woke {0}',a_tick:'✓ {0} {1}',a_load:'Data retrieved',a_t0:'Start time changed',a_over:'Restarted',
 fin2:'finished',nextx:'Next {0}',onwake:'when you wake',nowl:'now',today:'Today {0}',total:'Total {0}',
 from:'{0}, {1}: {2}',stops:'{0} stops',nolog:'Nothing yet today.',nothing:'Nothing yet.',dayn:'Day {0}',
 tailOn:'Last day: Vigamox {0} · Pred Forte {1} · Vizol / Artelac {2}',tailOff:'Dates appear once you start.',
-m_first:'Start the plan first.',m_copied:'Copied. Paste it on the other phone.',m_copy:'Copy the code above.',m_bad:'Code not valid. Copy and paste it again.',m_ok:'Loaded.',m_old:'This code is older than this phone’s record (code {0}, this phone {1}). Loading it would replace the newer taps.',m_force:'Load anyway',m_cancel:'Keep this phone’s record',m_kept:'Kept this phone’s record.',
+m_first:'Start the plan first.',m_copied:'Copied. Paste it on the other phone.',m_copy:'Copy the code above.',m_bad:'Code not valid. Copy and paste it again.',m_ok:'Data retrieved.',m_old:'This code is older than this phone’s record (code {0}, this phone {1}). Retrieving it would replace the newer taps.',m_force:'Retrieve anyway',m_cancel:'Keep this phone’s record',m_kept:'Kept this phone’s record.',
 yest:'yesterday {0}',short:{pred:'Reduces inflammation',vig:'Antibiotic',viz:'Lubricant'}},
-ar:{title:'متابعة قطرات العين',tab_now:'الآن',tab_plan:'الخطة',tab_more:'المزيد',langl:'اللغة',g_display:'العرض',textsize:'حجم الخط',g_rem:'الإشعارات',rem:'إشعارات الجرعات',turnon:'تشغيل',ron:'مفعّل',roff:'متوقف',i_rem:'يصلك إشعار في موعد كل جرعة، ومرة أخرى بعد 15 دقيقة إذا لم تضغط على القطرة. إذا تأخرت الإشعارات: الإعدادات ← البطارية ← تشغيل التطبيقات ← Eye Drops ← أوقف «الإدارة تلقائياً» وشغّل المفاتيح الثلاثة.',g_treat:'العلاج',started:'وقت البدء',i_start:'تُحسب التغييرات الأسبوعية من هذه اللحظة. غيّره فقط إذا أُدخل بشكل خاطئ.',copyl:'نسخ رمز هذا الجوال',i_over:'يمسح السجل كاملاً. يمكنك الضغط على «تراجع» في تبويب الآن بعدها مباشرة.',drops:'قطراتك',logh:'اليوم',plan:'الخطة',howh:'نصائح',seth:'الإعدادات',fdate:'تاريخ البدء',time:'الوقت',over:'البدء من جديد',overArm:'اضغط مرة أخرى للتأكيد',moveh:'النقل إلى جوال آخر',movep:'أرسل هذا الرمز إلى الجوال الآخر والصقه هناك.',copy:'نسخ',paste:'لصق رمز',load:'تحميل',
+ar:{title:'متابعة قطرات العين',tab_now:'الآن',tab_plan:'الخطة',tab_more:'المزيد',langl:'اللغة',g_display:'العرض',textsize:'حجم الخط',g_rem:'الإشعارات',rem:'إشعارات الجرعات',turnon:'تشغيل',ron:'مفعّل',roff:'متوقف',i_rem:'يصلك إشعار في موعد كل جرعة، ومرة أخرى بعد 15 دقيقة إذا لم تضغط على القطرة. إذا تأخرت الإشعارات: الإعدادات ← البطارية ← تشغيل التطبيقات ← Eye Drops ← أوقف «الإدارة تلقائياً» وشغّل المفاتيح الثلاثة.',g_treat:'العلاج',started:'وقت البدء',i_start:'تُحسب التغييرات الأسبوعية من هذه اللحظة. غيّره فقط إذا أُدخل بشكل خاطئ.',copyl:'نسخ رمز هذا الجوال',i_over:'يمسح السجل كاملاً. يمكنك الضغط على «تراجع» في تبويب الآن بعدها مباشرة.',drops:'قطراتك',logh:'اليوم',plan:'الخطة',howh:'نصائح',seth:'الإعدادات',fdate:'تاريخ البدء',time:'الوقت',over:'البدء من جديد',overArm:'اضغط مرة أخرى للتأكيد',moveh:'النقل إلى جوال آخر',movep:'أرسل هذا الرمز إلى الجوال الآخر والصقه هناك.',copy:'نسخ',paste:'لصق يدوي',load:'استرجاع',pasteret:'لصق واسترجاع',retl:'استرجاع البيانات',i_ret:'انسخ الرمز من الجوال الآخر أولاً، ثم اضغط «لصق واسترجاع» هنا.',m_clip:'لم يُعثر على رمز في الحافظة. انسخه مرة أخرى، أو الصقه في الأسفل.',
 foot:'تعليمات طبيبك تأتي أولاً. ألم شديد أو احمرار أو ضعف في النظر: اتصل بعيادتك فوراً.',
 tips:['اغسل يديك أولاً.','قطرة واحدة في <b>كل عين</b>، ما لم يُطلب غير ذلك.','<b>رجّ Pred Forte</b> قبل الاستخدام.','لا تلمس العين بطرف العبوة.'],
 notyet:'لم تبدأ بعد',fin:'انتهت الخطة {0}',dayof:'اليوم {0} من {1}',sleeping:'نائم',
 ready:'البدء',gofirst:'أستخدم أول قطرات الآن',already:'بدأت من قبل؟',date:'التاريخ',set:'حفظ',gotcode:'لديك رمز من جوال آخر؟',
 sleepsince:'نائم منذ {0}',awake:'استيقظت',alldone:'انتهى كل شيء',finished:'أنهيت جميع القطرات. أحسنت.',
 nextd:'القادمة',now:'الآن',wasdue:'موعدها منذ {0}',whenready:'اضغط على كل قطرة بعد استخدامها',inx:'بعد {0}',tapdone:'اضغط بعد الاستخدام',waitx:'القطرة التالية بعد {0}',tosleep:'سأنام الآن',alarm:'إشعار الساعة {0}',remon:'تشغيل الإشعارات',remoff:'الإشعارات متوقفة. شغّلها من الإعدادات ← التطبيقات ← Eye Drops ← الإشعارات.',n_title:'حان وقت القطرات',n_again:'لم تُستخدم بعد: القطرات',
-undo:'تراجع',a_start:'بدء',a_sleep:'نوم {0}',a_wake:'استيقاظ {0}',a_tick:'✓ {0} {1}',a_load:'تحميل رمز',a_t0:'تغيير وقت البدء',a_over:'إعادة البدء',
+undo:'تراجع',a_start:'بدء',a_sleep:'نوم {0}',a_wake:'استيقاظ {0}',a_tick:'✓ {0} {1}',a_load:'استرجاع بيانات',a_t0:'تغيير وقت البدء',a_over:'إعادة البدء',
 fin2:'انتهت',nextx:'القادمة {0}',onwake:'عند الاستيقاظ',nowl:'الآن',today:'اليوم {0}',total:'الإجمالي {0}',
 from:'{0}، {1}: {2}',stops:'إيقاف {0}',nolog:'لا شيء اليوم بعد.',nothing:'لا شيء بعد.',dayn:'يوم {0}',
 tailOn:'آخر يوم: Vigamox {0} · Pred Forte {1} · Vizol / Artelac {2}',tailOff:'تظهر التواريخ بعد البدء.',
-m_first:'ابدأ الخطة أولاً.',m_copied:'تم النسخ. الصقه في الجوال الآخر.',m_copy:'انسخ الرمز أعلاه.',m_bad:'الرمز غير صحيح. انسخه والصقه مرة أخرى.',m_ok:'تم التحميل.',m_old:'هذا الرمز أقدم من سجل هذا الجوال (الرمز {0}، هذا الجوال {1}). تحميله سيستبدل الضغطات الأحدث.',m_force:'تحميل على أي حال',m_cancel:'إبقاء سجل هذا الجوال',m_kept:'تم الإبقاء على سجل هذا الجوال.',
+m_first:'ابدأ الخطة أولاً.',m_copied:'تم النسخ. الصقه في الجوال الآخر.',m_copy:'انسخ الرمز أعلاه.',m_bad:'الرمز غير صحيح. انسخه والصقه مرة أخرى.',m_ok:'تم استرجاع البيانات.',m_old:'هذا الرمز أقدم من سجل هذا الجوال (الرمز {0}، هذا الجوال {1}). استرجاعه سيستبدل الضغطات الأحدث.',m_force:'استرجاع على أي حال',m_cancel:'إبقاء سجل هذا الجوال',m_kept:'تم الإبقاء على سجل هذا الجوال.',
 yest:'أمس {0}',short:{pred:'مخفف التهاب وتورم',vig:'مضاد حيوي',viz:'مرطب'}}};
 const D=[
  {id:'pred',name:'Pred Forte',c:'var(--pred)',ph:[[0,3,2],[3,10,6],[10,17,8],[17,24,12]]},
@@ -398,7 +400,7 @@ function nextHTML(){
   if(!on()){const n=new Date(),p=x=>String(x).padStart(2,'0'),dv=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());
     el.innerHTML='<p class="nl">'+tr('ready')+'</p><button class="go" id="go">'+tr('gofirst')+'</button>'+
     '<details><summary>'+tr('already')+'</summary><div class="late-f"><label>'+tr('date')+' <input type="date" id="l-d" value="'+dv+'"></label><label>'+tr('time')+' <input type="time" id="l-t"></label><button type="button" id="l-go">'+tr('set')+'</button></div></details>'+
-    '<details><summary>'+tr('gotcode')+'</summary><textarea id="code-in2" aria-label="Transfer code"></textarea><button type="button" class="ld" data-load="code-in2">'+tr('load')+'</button><p class="msg" id="msg2"></p></details>'+ub();return el.v}
+    '<details><summary>'+tr('gotcode')+'</summary><button type="button" class="ld" data-paste="code-in2" style="background:#fff;color:#10324a;border-color:#fff">'+tr('pasteret')+'</button><textarea id="code-in2" aria-label="Transfer code" placeholder="'+tr('paste')+'"></textarea><button type="button" class="ld" data-load="code-in2">'+tr('load')+'</button><p class="msg" id="msg2"></p></details>'+ub();return el.v}
   if(S.sleep){el.innerHTML='<p class="nl">'+tr('sleepsince',ftd(S.sleep))+'</p><button class="go" id="wake">'+tr('awake')+'</button>'+ub();return el.v}
   const g=group();
   if(!g){el.innerHTML='<p class="nl">'+tr('alldone')+'</p><p class="done">'+tr('finished')+'</p>'+ub();return el.v}
@@ -478,7 +480,7 @@ document.addEventListener('click',e=>{
   if(b=q('[data-tick]')){const dr=D.find(d=>d.id===b.dataset.tick),n=Date.now();if(dr)act({k:'tick',d:dr.id,t:n},()=>{S.log[dr.id].push(n)});return}
   if(q('#cp')){if(!on()){$('msg').textContent=tr('m_first');return}const c=mkCode(),o=$('code-out');o.value=c;o.hidden=false;
     const ok=()=>{$('msg').textContent=tr('m_copied')},no=()=>{o.focus();o.select();$('msg').textContent=tr('m_copy')};
-    try{navigator.clipboard.writeText(c).then(ok,no)}catch(err){no()}return}
+    try{(window.EyeNative&&window.EyeNative.writeClip?window.EyeNative.writeClip(c):navigator.clipboard.writeText(c)).then(ok,no)}catch(err){no()}return}
   if(b=q('[data-load]')){const src=$(b.dataset.load),m=$(b.dataset.load==='code-in'?'msg':'msg2');let rc;try{rc=readCode(src.value)}catch(err){if(m)m.textContent=tr('m_bad');return}
     const mine=on()?latest(S):0;
     if(mine>rc.made+60e3){pend={st:rc.st,src,m};if(m)m.innerHTML=tr('m_old',ftd(rc.made),ftd(mine))+'<span class="wb"><button type="button" id="force">'+tr('m_force')+'</button><button type="button" id="keep">'+tr('m_cancel')+'</button></span>';return}
@@ -530,6 +532,14 @@ async function setupNative(){
   try{N.LN.addListener('localNotificationActionPerformed',()=>{lastHTML='';show('now');render()})}catch(e){}
   lastHTML='';render();resched();
 }
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-paste]');if(!b)return;
+  const id=b.dataset.paste,src=$(id),m=$(id==='code-in'?'msg':'msg2');let t='';
+  try{t=N&&N.readClip?await N.readClip():await navigator.clipboard.readText()}catch(err){t=''}
+  t=String(t||'').trim();
+  if(t.indexOf('EDT1-')!==0){if(m)m.textContent=tr('m_clip');if(id==='code-in'){$('it-man').classList.add('ed')}src.focus();return}
+  src.value=t;document.querySelector('[data-load="'+id+'"]').click();
+});
 document.addEventListener('click',async e=>{if(!e.target.closest('.remon')||!N)return;try{perm=(await N.LN.requestPermissions()).display}catch(err){}lastHTML='';render();resched()});
 applySize();applyStatic();render();
 setupNative();
